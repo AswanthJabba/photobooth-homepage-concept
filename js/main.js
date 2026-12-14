@@ -175,6 +175,13 @@
     }
   });
 
+  /* reveal helper: disables CSS transform transitions while GSAP drives, then hands back */
+  function reveal(sel, trigger, from, stagger, duration) {
+    const els = $$(sel);
+    gsap.set(els, { opacity: 0, transition: 'none', ...from });
+    ScrollTrigger.create({ trigger, start: 'top 85%', once: true, onEnter: () => gsap.to(els, { opacity: 1, y: 0, rotate: 0, stagger, duration, ease: 'expo.out', onComplete: () => gsap.set(els, { clearProps: 'opacity,transform,translate,rotate,transition' }) }) });
+  }
+
   /* ---------- scroll-scrubbed headline splits ---------- */
   if (!REDUCE) {
     $$('[data-split-scrub]').forEach(el => {
@@ -186,11 +193,11 @@
     });
     const word = SplitText.create('[data-word]', { type: 'chars', charsClass: 'char' });
     gsap.from(word.chars, { yPercent: 100, opacity: 0, rotate: 8, stagger: .06, ease: 'power3.out', scrollTrigger: { trigger: '.foot__word', start: 'top 95%', end: 'bottom 85%', scrub: .8 } });
-    gsap.from('.aud__card', { y: 80, opacity: 0, stagger: .1, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.aud', start: 'top 85%' } });
+    reveal('.aud__card', '.aud', { y: 80 }, .1, 1.1);
     gsap.fromTo('.row', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .9, ease: 'expo.out', clearProps: 'opacity,transform', scrollTrigger: { trigger: '.rows', start: 'top 85%' } });
-    gsap.from('.quote', { y: 60, opacity: 0, stagger: .1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.quotes', start: 'top 85%' } });
-    gsap.from('.pk__card', { y: 60, opacity: 0, stagger: .12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.pk', start: 'top 85%' } });
-    gsap.from('.gallery__row img', { y: 50, opacity: 0, rotate: () => gsap.utils.random(-4, 4), stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.gallery', start: 'top 85%' } });
+    reveal('.quote', '.quotes', { y: 60 }, .1, 1);
+    reveal('.pk__card', '.pk', { y: 60 }, .12, 1);
+    reveal('.gallery__row img', '.gallery', { y: 50, rotate: () => gsap.utils.random(-4, 4) }, .06, 1);
   }
 
   /* ---------- reverse-direction infinite marquee (velocity reactive) ---------- */
